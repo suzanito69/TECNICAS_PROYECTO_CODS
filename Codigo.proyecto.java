@@ -1,448 +1,259 @@
-
-package codigo.java.proyecto;
-
-/**
- *
- * @author Acer
- */
-
-import java.util.Scanner;
-
-public class CodigoJavaProyecto {
-
-    static Scanner teclado = new Scanner(System.in);
-
-    // Declaracion de variables
-    static double[][] historialVariables = new double[10][4];
-    static String[] historialDecisiones = new String[10];
-
-    static int opcionMenu = 0;
-    static int totalJornadas = 0;
-    static int contadorRiegos = 0;
-
-    static boolean techoMovilDesplegado = false;
-
-    static double humedadIngresada;
-    static double temperaturaIngresada;
-    static double probabilidadLluvia;
-
-    static double humedadActual;
-    static double temperaturaActual;
-    static double lluviaActual;
-
-    static double sumaHumedad;
-    static double sumaTemperatura;
-
-    public static void main(String[] args) {
-
-        // Inicializacion del historial
-        for (int i = 0; i < 10; i++) {
-            historialDecisiones[i] = "Pendiente";
-        }
-
-        // Menu principal
-        while (opcionMenu != 8) {
-
-            desplegarMenu();
-
-            System.out.print("Seleccione una opcion: ");
-            opcionMenu = leerEntero();
-
-            switch (opcionMenu) {
-
-                case 1:
-
-                    if (totalJornadas < 10) {
-
-                        totalJornadas++;
-
-                        System.out.println("--- REGISTRO DE LA JORNADA #"
-                                + totalJornadas + " ---");
-
-                        // Validacion de humedad
-                        do {
-                            System.out.print(
-                                    "Ingrese la humedad del suelo (%): ");
-
-                            humedadIngresada = leerReal();
-
-                            if (humedadIngresada < 0
-                                    || humedadIngresada > 100) {
-                                System.out.println(
-                                        "Error: La humedad debe estar entre 0% y 100%.");
-                            }
-
-                        } while (humedadIngresada < 0
-                                || humedadIngresada > 100);
-
-                        // Validacion de temperatura
-                        do {
-                            System.out.print(
-                                    "Ingrese la temperatura ambiental (°C): ");
-
-                            temperaturaIngresada = leerReal();
-
-                            if (temperaturaIngresada < -10
-                                    || temperaturaIngresada > 60) {
-                                System.out.println(
-                                        "Error: Temperatura fuera de rango razonable.");
-                            }
-
-                        } while (temperaturaIngresada < -10
-                                || temperaturaIngresada > 60);
-
-                        // Guardar datos en la matriz
-                        int posicion = totalJornadas - 1;
-
-                        historialVariables[posicion][0] = humedadIngresada;
-                        historialVariables[posicion][1] = temperaturaIngresada;
-                        historialVariables[posicion][2] = 0;
-
-                        historialDecisiones[posicion] = "Pendiente";
-
-                        System.out.println(
-                                "Datos ambientales registrados correctamente.");
-
-                    } else {
-                        System.out.println(
-                                "Historial lleno. No se pueden registrar mas jornadas.");
-                    }
-
-                    break;
-
-                case 2:
-
-                    if (totalJornadas > 0) {
-
-                        do {
-                            System.out.print(
-                                    "Ingrese la probabilidad de lluvia (%) [0-100]: ");
-
-                            probabilidadLluvia = leerReal();
-
-                            if (probabilidadLluvia < 0
-                                    || probabilidadLluvia > 100) {
-                                System.out.println(
-                                        "Error: La probabilidad debe estar entre 0 y 100.");
-                            }
-
-                        } while (probabilidadLluvia < 0
-                                || probabilidadLluvia > 100);
-
-                        historialVariables[totalJornadas - 1][2]
-                                = probabilidadLluvia;
-
-                        System.out.println(
-                                "Probabilidad de lluvia actualizada.");
-
-                    } else {
-                        System.out.println(
-                                "Primero debe registrar variables ambientales en la opcion 1.");
-                    }
-
-                    break;
-
-                case 3:
-
-                    consultarEstadoCultivo();
-
-                    break;
-
-                case 4:
-
-                    if (totalJornadas > 0) {
-
-                        humedadActual =
-                                historialVariables[totalJornadas - 1][0];
-
-                        lluviaActual =
-                                historialVariables[totalJornadas - 1][2];
-
-                        boolean decidirRiego;
-
-                        // Evaluacion del riego
-                        if (humedadActual < 40 && lluviaActual < 60) {
-                            decidirRiego = true;
-                        } else {
-                            decidirRiego = false;
-                        }
-
-                        if (decidirRiego) {
-
-                            System.out.println(
-                                    "Resultado: ACTIVAR BOMBA DE AGUA");
-
-                            System.out.println(
-                                    "Simulando: Bomba encendida. Regando cultivo de rabano...");
-
-                            historialDecisiones[totalJornadas - 1] = "Riego";
-
-                            contadorRiegos++;
-
-                        } else {
-
-                            System.out.println(
-                                    "Resultado: MANTENER BOMBA APAGADA");
-
-                            System.out.println(
-                                    "El suelo tiene suficiente humedad o la probabilidad de lluvia es alta.");
-
-                            historialDecisiones[totalJornadas - 1] = "No Riego";
-                        }
-
-                    } else {
-                        System.out.println(
-                                "No hay datos registrados para evaluar el riego.");
-                    }
-
-                    break;
-
-                case 5:
-
-                    if (totalJornadas > 0) {
-
-                        temperaturaActual =
-                                historialVariables[totalJornadas - 1][1];
-
-                        boolean decidirTecho;
-
-                        // Evaluacion de temperatura
-                        if (temperaturaActual > 30) {
-                            decidirTecho = true;
-                        } else {
-                            decidirTecho = false;
-                        }
-
-                        if (decidirTecho) {
-
-                            System.out.println(
-                                    "Resultado: DESPLEGAR TECHO PROTECTOR");
-
-                            if (!techoMovilDesplegado) {
-
-                                System.out.println(
-                                        "Simulando servomotor: Desplegando lona para proteger el cultivo.");
-
-                                techoMovilDesplegado = true;
-
-                            } else {
-
-                                System.out.println(
-                                        "El techo movil ya se encuentra desplegado.");
-                            }
-
-                        } else {
-
-                            System.out.println(
-                                    "Resultado: TECHO EN REPOSO / RETRAIDO");
-
-                            if (techoMovilDesplegado) {
-
-                                System.out.println(
-                                        "Simulando servomotor: Retrayendo lona.");
-
-                                techoMovilDesplegado = false;
-
-                            } else {
-
-                                System.out.println(
-                                        "El mecanismo se mantiene en reposo.");
-                            }
-                        }
-
-                    } else {
-                        System.out.println(
-                                "No hay datos de temperatura para evaluar el techo.");
-                    }
-
-                    break;
-
-                case 6:
-
-                    presentarHistorialDecisiones();
-
-                    break;
-
-                case 7:
-
-                    if (totalJornadas > 0) {
-
-                        sumaHumedad = 0;
-                        sumaTemperatura = 0;
-
-                        System.out.println(
-                                "====== ESTADISTICAS DEL SISTEMA ======");
-
-                        for (int i = 0; i < totalJornadas; i++) {
-
-                            sumaHumedad += historialVariables[i][0];
-
-                            sumaTemperatura += historialVariables[i][1];
-                        }
-
-                        System.out.println(
-                                "Jornadas evaluadas: " + totalJornadas);
-
-                        System.out.println(
-                                "Promedio de humedad: "
-                                + (sumaHumedad / totalJornadas) + "%");
-
-                        System.out.println(
-                                "Promedio de temperatura: "
-                                + (sumaTemperatura / totalJornadas) + " °C");
-
-                        System.out.println(
-                                "Veces que se activo la bomba: "
-                                + contadorRiegos);
-
-                        System.out.println(
-                                "======================================");
-
-                    } else {
-
-                        System.out.println(
-                                "No existen registros para generar estadisticas.");
-                    }
-
-                    break;
-
-                case 8:
-
-                    System.out.println(
-                            "Finalizando el sistema de riego. ¡Hasta pronto!");
-
-                    break;
-
-                default:
-
-                    System.out.println(
-                            "Opcion invalida. Intente de nuevo.");
-            }
-
-            System.out.println();
-        }
-
-        teclado.close();
-    }
-
-    // Metodo para mostrar el menu
-    public static void desplegarMenu() {
-
-        System.out.println("==================================================");
-        System.out.println("       SISTEMA TELEMATICO DE RIEGO - RABANO");
-        System.out.println("==================================================");
-        System.out.println("1. Registrar humedad y condiciones ambientales");
-        System.out.println("2. Registrar probabilidad de lluvia");
-        System.out.println("3. Consultar estado del cultivo");
-        System.out.println("4. Evaluar y simular el riego automatico");
-        System.out.println("5. Evaluar proteccion mediante techo movil");
-        System.out.println("6. Consultar historial de decisiones");
-        System.out.println("7. Mostrar estadisticas");
-        System.out.println("8. Finalizar el programa");
-        System.out.println("==================================================");
-    }
-
-    // Metodo para consultar el estado del cultivo
-    public static void consultarEstadoCultivo() {
-
-        if (totalJornadas > 0) {
-
-            int posicion = totalJornadas - 1;
-
-            System.out.println(
-                    "====== ESTADO ACTUAL DEL CULTIVO ======");
-
-            System.out.println(
-                    "Humedad del suelo: "
-                    + historialVariables[posicion][0] + "%");
-
-            System.out.println(
-                    "Temperatura ambiental: "
-                    + historialVariables[posicion][1] + " °C");
-
-            System.out.println(
-                    "Probabilidad de lluvia: "
-                    + historialVariables[posicion][2] + "%");
-
-            if (techoMovilDesplegado) {
-
-                System.out.println(
-                        "Estado del techo: DESPLEGADO - PROTEGIENDO");
-
-            } else {
-
-                System.out.println(
-                        "Estado del techo: RETRAIDO - EXPOSICION NORMAL");
-            }
-
-            System.out.println(
-                    "======================================");
-
-        } else {
-
-            System.out.println(
-                    "No se han registrado datos ambientales.");
-        }
-    }
-
-    // Metodo para presentar el historial
-    public static void presentarHistorialDecisiones() {
-
-        if (totalJornadas > 0) {
-
-            System.out.println(
-                    "================ HISTORIAL DE JORNADAS ================");
-
-            System.out.println(
-                    "Jornada | Humedad | Temperatura | Prob. Lluvia | Riego");
-
-            for (int i = 0; i < totalJornadas; i++) {
-
-                System.out.println(
-                        (i + 1) + "       | "
-                        + historialVariables[i][0] + "%     | "
-                        + historialVariables[i][1] + " °C       | "
-                        + historialVariables[i][2] + "%       | "
-                        + historialDecisiones[i]);
-            }
-
-            System.out.println(
-                    "=======================================================");
-
-        } else {
-
-            System.out.println(
-                    "El historial se encuentra vacio.");
-        }
-    }
-
-    // Metodo para leer numeros enteros
-    public static int leerEntero() {
-
-        while (!teclado.hasNextInt()) {
-
-            System.out.println("Ingrese un numero entero valido.");
-
-            teclado.next();
-        }
-
-        int numero = teclado.nextInt();
-
-        return numero;
-    }
-
-    // Metodo para leer numeros reales
-    public static double leerReal() {
-
-        while (!teclado.hasNextDouble()) {
-
-            System.out.println("Ingrese un numero valido.");
-
-            teclado.next();
-        }
-
-        double numero = teclado.nextDouble();
-
-        return numero;
-    }
+git add .
+#include <WiFi.h>
+#include <PubSubClient.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <DHT.h>
+#include <ESP32Servo.h>
+
+// =====================================
+// PINES DE ENERGIA EXTRA POR CODIGO
+// =====================================
+#define PIN_3V3_SUELO 1
+#define PIN_3V3_DHT 2
+#define PIN_GND_DHT 7
+
+// =====================================
+// PINES DE SENSORES Y ACTUADORES
+// =====================================
+#define PIN_DHT 4
+#define TIPO_DHT DHT11
+#define PIN_BOMBA 5
+#define PIN_SUELO 6
+#define SDA_PIN 8
+#define SCL_PIN 9
+#define PIN_SERVO 13
+
+// =====================================
+// CONFIGURACION WIFI Y MQTT (INTERNET)
+// =====================================
+const char* ssid = "Gregory";
+const char* password = "0967673422";
+
+const char* mqtt_server = "broker.hivemq.com";
+const char* mqtt_topic = "utmach/raizsmart/datos";
+
+// =====================================
+// CONTROL PARA SERVO CONTINUO (360°)
+// =====================================
+const int SERVO_GIRAR_ABRIR = 130; // Gira para abrir/desplegar
+const int SERVO_GIRAR_CERRAR = 50; // Gira para cerrar/recoger
+const unsigned long TIEMPO_GIRO_TECHO = 800; // Milisegundos de recorrido
+
+// =====================================
+// OBJETOS Y CLIENTE MQTT
+// =====================================
+DHT dht(PIN_DHT, TIPO_DHT);
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+WiFiClient espClient;
+PubSubClient client(espClient);
+Servo techoServo;
+
+int humedadSuelo = 0;
+float temperatura = 28.0;
+float humedadAmbiente = 60.0;
+
+bool bombaEncendida = false;
+bool techoAbierto = false;
+unsigned long inicioRiego = 0;
+const unsigned long DURACION_RIEGO = 5000;
+unsigned long ultimoEnvioMQTT = 0;
+
+byte iconoGota[] = {0b00100,0b00100,0b01010,0b01010,0b10001,0b10001,0b10001,0b01110};
+byte iconoTermometro[] = {0b00100,0b01010,0b01010,0b01110,0b01110,0b11111,0b11111,0b01110};
+byte iconoPlanta[] = {0b00100,0b10101,0b01110,0b00100,0b00100,0b11111,0b01110,0b01110};
+byte iconoNube[] = {0b00000,0b00000,0b01110,0b11111,0b11111,0b00000,0b01010,0b00101};
+
+void detenerServoTotal() {
+  techoServo.detach();
+  pinMode(PIN_SERVO, OUTPUT);
+  digitalWrite(PIN_SERVO, LOW); // Frena el motor poniendo 0V reales
 }
+
+void moverTecho(int direccionGiro) {
+  techoServo.attach(PIN_SERVO, 500, 2400);
+  techoServo.write(direccionGiro);
+  delay(TIEMPO_GIRO_TECHO);
+  detenerServoTotal();
+}
+
+void publicarDatosMQTT() {
+  if (!client.connected()) return;
+
+  String estadoTecho = techoAbierto ? "ABIERTO" : "CERRADO";
+
+  String json = "{";
+  json += "\"humedad_suelo\":" + String(humedadSuelo) + ",";
+  json += "\"temperatura\":" + String(temperatura, 1) + ",";
+  json += "\"humedad_amb\":" + String((int)humedadAmbiente) + ",";
+  json += "\"bomba\":" + String(bombaEncendida ? "true" : "false") + ",";
+  json += "\"techo\":\"" + estadoTecho + "\"";
+  json += "}";
+
+  client.publish(mqtt_topic, json.c_str());
+  Serial.println("MQTT enviado -> " + json);
+}
+
+void reconectarMQTT() {
+  if (!client.connected()) {
+    String clientId = "ESP32_RaizSmart_" + String(random(0xffff), HEX);
+    if (client.connect(clientId.c_str())) {
+      Serial.println("Conectado a MQTT!");
+    } else {
+      Serial.print("Fallo MQTT, rc=");
+      Serial.println(client.state());
+    }
+  }
+}
+
+void animacionInicial() {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("SISTEMA DE RIEGO");
+  for (int i = 0; i != 16; i++) {
+    lcd.setCursor(i, 1);
+    lcd.write(byte(255));
+    delay(100);
+  }
+  delay(200);
+  lcd.clear();
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(PIN_3V3_SUELO, OUTPUT);
+  digitalWrite(PIN_3V3_SUELO, HIGH);
+  pinMode(PIN_3V3_DHT, OUTPUT);
+  digitalWrite(PIN_3V3_DHT, HIGH);
+  pinMode(PIN_GND_DHT, OUTPUT);
+  digitalWrite(PIN_GND_DHT, LOW);
+
+  pinMode(PIN_BOMBA, OUTPUT);
+  digitalWrite(PIN_BOMBA, HIGH);
+
+  ESP32PWM::allocateTimer(0);
+  ESP32PWM::allocateTimer(1);
+  techoServo.setPeriodHertz(50);
+  detenerServoTotal();
+
+  delay(500);
+  dht.begin();
+
+  Wire.begin(SDA_PIN, SCL_PIN);
+  lcd.init();
+  lcd.backlight();
+  lcd.createChar(0, iconoGota);
+  lcd.createChar(1, iconoTermometro);
+  lcd.createChar(2, iconoPlanta);
+  lcd.createChar(3, iconoNube);
+
+  animacionInicial();
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+
+  lcd.setCursor(0, 0);
+  lcd.print("Conectando WiFi");
+  unsigned long inicioWiFi = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - inicioWiFi < 15000) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println("\nWiFi conectado!");
+    lcd.print("WIFI CONECTADO");
+    lcd.setCursor(0, 1);
+    lcd.print("MQTT LISTO");
+  } else {
+    Serial.println("\nNo se pudo conectar al WiFi");
+    lcd.print("SIN WIFI/INTERNET");
+  }
+  delay(2500);
+  lcd.clear();
+
+  client.setServer(mqtt_server, 1883);
+}
+
+void loop() {
+  if (WiFi.status() == WL_CONNECTED) {
+    if (!client.connected()) {
+      reconectarMQTT();
+    }
+    client.loop();
+  }
+
+  int lectura = analogRead(PIN_SUELO);
+  humedadSuelo = constrain(map(lectura, 4095, 1500, 0, 100), 0, 100);
+
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  if (!isnan(t)) temperatura = t;
+  if (!isnan(h)) humedadAmbiente = h;
+
+  // Control automático de bomba
+  if (humedadSuelo >= 40) {
+    if (bombaEncendida) {
+      digitalWrite(PIN_BOMBA, HIGH);
+      bombaEncendida = false;
+    }
+  } else {
+    if (!bombaEncendida) {
+      digitalWrite(PIN_BOMBA, LOW);
+      bombaEncendida = true;
+      inicioRiego = millis();
+    }
+    if (bombaEncendida && millis() - inicioRiego >= DURACION_RIEGO) {
+      digitalWrite(PIN_BOMBA, HIGH);
+      bombaEncendida = false;
+    }
+  }
+
+  // Lógica del techo: >= 30.0°C -> ABIERTO y quieto en 0V | <= 29.0°C -> CERRADO y quieto en 0V
+  if (temperatura >= 30.0) {
+    if (!techoAbierto) {
+      moverTecho(SERVO_GIRAR_ABRIR);
+      techoAbierto = true;
+    }
+  } else if (temperatura <= 29.0) {
+    if (techoAbierto) {
+      moverTecho(SERVO_GIRAR_CERRAR);
+      techoAbierto = false;
+    }
+  }
+
+  // Publicar datos cada 25 segundos hacia tu pagina web
+  if (millis() - ultimoEnvioMQTT >= 25000) {
+    ultimoEnvioMQTT = millis();
+    publicarDatosMQTT();
+  }
+
+  lcd.setCursor(0, 0);
+  lcd.write(byte(0));
+  lcd.print("H:");
+  lcd.print(humedadSuelo);
+  lcd.print("% ");
+  lcd.write(byte(1));
+  lcd.print(temperatura, 1);
+  lcd.print("C  ");
+
+  lcd.setCursor(0, 1);
+  if (bombaEncendida) {
+    lcd.write(byte(2));
+    lcd.print(" REGANDO PLANTA");
+  } else if (techoAbierto) {
+    lcd.write(byte(3));
+    lcd.print(" TECHO ABIERTO  ");
+  } else {
+    lcd.write(byte(3));
+    lcd.print(" HUM. AMB: ");
+    lcd.print((int)humedadAmbiente);
+    lcd.print("%  ");
+  }
+
+  delay(200);
+} commit -m "Reemplazando codigo ESP32 con version MQTT"
+git push
